@@ -163,8 +163,41 @@ async def ingest_contract_events(
         raise AppError(400, "INVALID_JSON", "Malformed JSON webhook body.") from exc
 
     raw_items = parsed if isinstance(parsed, list) else parsed.get("events", [parsed])
+    supported_event_types = {
+        "lead.inbound",
+        "ai.session_started",
+        "candidate.created",
+        "candidate.updated",
+        "candidate.completed",
+        "booking.created",
+        "booking.cancelled",
+        "interview.done",
+        "interview.no_show",
+        "handoff.requested",
+        "candidate.hired",
+        "candidate.rejected",
+    }
     ingested = 0
     for item_dict in raw_items:
+        # Support both flat ContractEventIngestItem and Contract v1 Outbox envelopes ({event_type, occurred_at, data})
+        if isinstance(item_dict, dict) and isinstance(item_dict.get("data"), dict) and "candidate_id" not in item_dict:
+            data = item_dict["data"]
+            ev_type = item_dict.get("event_type")
+            if ev_type not in supported_event_types or not data.get("candidate_id"):
+                continue
+            item_dict = {
+                "event_id": item_dict.get("idempotency_key") or item_dict.get("event_id"),
+                "event_type": ev_type,
+                "candidate_id": str(data["candidate_id"]),
+                "session_id": data.get("session_id"),
+                "channel": str(data.get("channel") or data.get("source_channel") or "qr_scan"),
+                "city": str(data.get("city") or data.get("city_id") or "beijing"),
+                "station_id": str(data.get("station_id") or "unassigned"),
+                "ai_handled": bool(data.get("ai_handled", True)),
+                "first_response_ms": data.get("first_response_ms"),
+                "duration_sec": data.get("duration_sec"),
+                "occurred_at": item_dict.get("occurred_at") or item_dict.get("timestamp"),
+            }
         item = ContractEventIngestItem.model_validate(item_dict)
         await request.app.state.outbox_service.ingest_event(session, item)
         ingested += 1

@@ -50,7 +50,7 @@ GAP_RECOMMENDATIONS: dict[str, str] = {
 def _safe_rate(num: int | float, den: int | float) -> float:
     if not den or den <= 0:
         return 0.0
-    return round(float(num) / float(den), 4)
+    return round(min(1.0, max(0.0, float(num) / float(den))), 4)
 
 
 def _enforce_and_build_filters(
