@@ -1,0 +1,4016 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Rider Admin Cockpit & Configuration Center",
+    "description": "骑手招聘 Agent 化信息收集平台 · 任务 4/5：管理驾驶舱与配置后台。严格遵循「共用接口契约 v1」：聚合接口零个人信息（Zero-PII Guardrail）、双人复核发布与一键回滚、禁止送大模型字段契约导出、带水印报表导出与审计留痕。",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/v1/auth/demo-accounts": {
+      "get": {
+        "tags": [
+          "Authentication & RBAC (Mock Task 5)"
+        ],
+        "summary": "List Demo Accounts",
+        "description": "List seeded synthetic staff accounts (for PC admin demo role switching & dual-review testing).",
+        "operationId": "list_demo_accounts_api_v1_auth_demo_accounts_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/StaffAccountDTO"
+                  },
+                  "type": "array",
+                  "title": "Response List Demo Accounts Api V1 Auth Demo Accounts Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/staff/token": {
+      "post": {
+        "tags": [
+          "Authentication & RBAC (Mock Task 5)"
+        ],
+        "summary": "Issue Staff Token",
+        "description": "Issue a Contract v1 Staff Bearer JWT (compatible with Task 5 rider-privacy-vault).",
+        "operationId": "issue_staff_token_api_v1_auth_staff_token_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StaffTokenRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffTokenResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/me": {
+      "get": {
+        "tags": [
+          "Authentication & RBAC (Mock Task 5)"
+        ],
+        "summary": "Get Current Staff",
+        "operationId": "get_current_staff_api_v1_auth_me_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffAccountDTO"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/cockpit/overview": {
+      "get": {
+        "tags": [
+          "Management Cockpit & Zero-PII Metrics"
+        ],
+        "summary": "Get Cockpit Overview",
+        "description": "Return full aggregated cockpit payload across all 5 modules + 7 core KPIs (strictly zero-PII).",
+        "operationId": "get_cockpit_overview_api_v1_cockpit_overview_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "channel",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Channel"
+            }
+          },
+          {
+            "name": "city",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "City"
+            }
+          },
+          {
+            "name": "station_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Station Id"
+            }
+          },
+          {
+            "name": "date_from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date From"
+            }
+          },
+          {
+            "name": "date_to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date To"
+            }
+          },
+          {
+            "name": "granularity",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^(auto|hour|day)$",
+              "default": "auto",
+              "title": "Granularity"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CockpitOverviewResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/cockpit/kpis": {
+      "get": {
+        "tags": [
+          "Management Cockpit & Zero-PII Metrics"
+        ],
+        "summary": "Get Core Kpis",
+        "description": "Return the 7 core aggregated KPIs matching `scripts/sql/verify_core_metrics.sql`.",
+        "operationId": "get_core_kpis_api_v1_cockpit_kpis_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "channel",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Channel"
+            }
+          },
+          {
+            "name": "city",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "City"
+            }
+          },
+          {
+            "name": "station_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Station Id"
+            }
+          },
+          {
+            "name": "date_from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date From"
+            }
+          },
+          {
+            "name": "date_to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date To"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoreKPIsResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/cockpit/funnel": {
+      "get": {
+        "tags": [
+          "Management Cockpit & Zero-PII Metrics"
+        ],
+        "summary": "Get Recruitment Funnel",
+        "description": "Return 5-stage recruitment funnel (Inbound -> Completed -> Booked -> Interviewed -> Hired).",
+        "operationId": "get_recruitment_funnel_api_v1_cockpit_funnel_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "channel",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Channel"
+            }
+          },
+          {
+            "name": "city",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "City"
+            }
+          },
+          {
+            "name": "station_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Station Id"
+            }
+          },
+          {
+            "name": "date_from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date From"
+            }
+          },
+          {
+            "name": "date_to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date To"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FunnelResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/cockpit/channels": {
+      "get": {
+        "tags": [
+          "Management Cockpit & Zero-PII Metrics"
+        ],
+        "summary": "Get Channel Performance",
+        "description": "Return channel performance breakdown across all 7 metrics.",
+        "operationId": "get_channel_performance_api_v1_cockpit_channels_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "channel",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Channel"
+            }
+          },
+          {
+            "name": "city",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "City"
+            }
+          },
+          {
+            "name": "station_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Station Id"
+            }
+          },
+          {
+            "name": "date_from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date From"
+            }
+          },
+          {
+            "name": "date_to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date To"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChannelPerformanceResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/cockpit/stations": {
+      "get": {
+        "tags": [
+          "Management Cockpit & Zero-PII Metrics"
+        ],
+        "summary": "Get Station Quotas",
+        "description": "Return station quota gap & fill rate breakdown.",
+        "operationId": "get_station_quotas_api_v1_cockpit_stations_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "channel",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Channel"
+            }
+          },
+          {
+            "name": "city",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "City"
+            }
+          },
+          {
+            "name": "station_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Station Id"
+            }
+          },
+          {
+            "name": "date_from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date From"
+            }
+          },
+          {
+            "name": "date_to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date To"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StationQuotaResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/cockpit/concurrency": {
+      "get": {
+        "tags": [
+          "Management Cockpit & Zero-PII Metrics"
+        ],
+        "summary": "Get Concurrency Curve",
+        "description": "Return time-bucketed session concurrency curve compared against the design capacity line.",
+        "operationId": "get_concurrency_curve_api_v1_cockpit_concurrency_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "channel",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Channel"
+            }
+          },
+          {
+            "name": "city",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "City"
+            }
+          },
+          {
+            "name": "station_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Station Id"
+            }
+          },
+          {
+            "name": "date_from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date From"
+            }
+          },
+          {
+            "name": "date_to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date To"
+            }
+          },
+          {
+            "name": "granularity",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^(auto|hour|day)$",
+              "default": "auto",
+              "title": "Granularity"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConcurrencyCurveResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/cockpit/qa-summary": {
+      "get": {
+        "tags": [
+          "Management Cockpit & Zero-PII Metrics"
+        ],
+        "summary": "Get Qa Summary",
+        "description": "Return AI QA audit summary (sampled count, violation count, violation types, top knowledge gaps).",
+        "operationId": "get_qa_summary_api_v1_cockpit_qa_summary_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "channel",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Channel"
+            }
+          },
+          {
+            "name": "city",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "City"
+            }
+          },
+          {
+            "name": "station_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Station Id"
+            }
+          },
+          {
+            "name": "date_from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date From"
+            }
+          },
+          {
+            "name": "date_to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date To"
+            }
+          },
+          {
+            "name": "top_n",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 20,
+              "minimum": 1,
+              "default": 8,
+              "title": "Top N"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QASummaryResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/cockpit/filters": {
+      "get": {
+        "tags": [
+          "Management Cockpit & Zero-PII Metrics"
+        ],
+        "summary": "Get Filter Options",
+        "operationId": "get_filter_options_api_v1_cockpit_filters_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FilterOptionsResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/config/export/task1": {
+      "get": {
+        "tags": [
+          "Configuration Center & Dual-Review Workflow"
+        ],
+        "summary": "Export Config For Task1",
+        "description": "Export active published configuration bundle for Task 1 Recruiting Agent (Contract v1, AC #5).\n\nEvery collection field with `llm_visible = false` is explicitly flagged with\n`forbid_llm = true`, `send_to_llm = false`, `llm_policy = \"FORBID_LLM\"`,\nand listed in `llm_guardrails.forbidden_llm_fields`.",
+        "operationId": "export_config_for_task1_api_v1_config_export_task1_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Task1ConfigSyncPayload"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/config/revisions": {
+      "get": {
+        "tags": [
+          "Configuration Center & Dual-Review Workflow"
+        ],
+        "summary": "List All Revisions",
+        "operationId": "list_all_revisions_api_v1_config_revisions_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "domain",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "collection_fields",
+                    "dialog_flow",
+                    "policy_kb",
+                    "stations_quotas",
+                    "accounts_roles"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Domain"
+            }
+          },
+          {
+            "name": "scope_key",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Scope Key"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ConfigRevisionDTO"
+                  },
+                  "title": "Response List All Revisions Api V1 Config Revisions Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/config/{domain}/published": {
+      "get": {
+        "tags": [
+          "Configuration Center & Dual-Review Workflow"
+        ],
+        "summary": "Get Published Config",
+        "operationId": "get_published_config_api_v1_config__domain__published_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "domain",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "collection_fields",
+                "dialog_flow",
+                "policy_kb",
+                "stations_quotas",
+                "accounts_roles"
+              ],
+              "type": "string",
+              "title": "Domain"
+            }
+          },
+          {
+            "name": "scope_key",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "global",
+              "title": "Scope Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfigRevisionDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/config/{domain}/revisions": {
+      "get": {
+        "tags": [
+          "Configuration Center & Dual-Review Workflow"
+        ],
+        "summary": "List Domain Revisions",
+        "operationId": "list_domain_revisions_api_v1_config__domain__revisions_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "domain",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "collection_fields",
+                "dialog_flow",
+                "policy_kb",
+                "stations_quotas",
+                "accounts_roles"
+              ],
+              "type": "string",
+              "title": "Domain"
+            }
+          },
+          {
+            "name": "scope_key",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Scope Key"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ConfigRevisionDTO"
+                  },
+                  "title": "Response List Domain Revisions Api V1 Config  Domain  Revisions Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/config/{domain}/drafts": {
+      "post": {
+        "tags": [
+          "Configuration Center & Dual-Review Workflow"
+        ],
+        "summary": "Create Config Draft",
+        "description": "Create a new configuration draft (optionally submitting it immediately for second-person review).",
+        "operationId": "create_config_draft_api_v1_config__domain__drafts_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "domain",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "collection_fields",
+                "dialog_flow",
+                "policy_kb",
+                "stations_quotas",
+                "accounts_roles"
+              ],
+              "type": "string",
+              "title": "Domain"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateConfigDraftRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfigRevisionDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/config/revisions/{revision_id}/submit": {
+      "post": {
+        "tags": [
+          "Configuration Center & Dual-Review Workflow"
+        ],
+        "summary": "Submit Revision For Review",
+        "operationId": "submit_revision_for_review_api_v1_config_revisions__revision_id__submit_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "revision_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Revision Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfigRevisionDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/config/revisions/{revision_id}/review": {
+      "post": {
+        "tags": [
+          "Configuration Center & Dual-Review Workflow"
+        ],
+        "summary": "Review Config Revision",
+        "description": "Second-person review & publish (strictly forbids `reviewer_id == author_id` -> 403).",
+        "operationId": "review_config_revision_api_v1_config_revisions__revision_id__review_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "revision_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Revision Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewDecisionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfigRevisionDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/config/{domain}/diff": {
+      "get": {
+        "tags": [
+          "Configuration Center & Dual-Review Workflow"
+        ],
+        "summary": "Diff Config Versions",
+        "operationId": "diff_config_versions_api_v1_config__domain__diff_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "domain",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "collection_fields",
+                "dialog_flow",
+                "policy_kb",
+                "stations_quotas",
+                "accounts_roles"
+              ],
+              "type": "string",
+              "title": "Domain"
+            }
+          },
+          {
+            "name": "base_version",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "title": "Base Version"
+            }
+          },
+          {
+            "name": "target_version",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "title": "Target Version"
+            }
+          },
+          {
+            "name": "scope_key",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "global",
+              "title": "Scope Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfigDiffResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/config/{domain}/rollback": {
+      "post": {
+        "tags": [
+          "Configuration Center & Dual-Review Workflow"
+        ],
+        "summary": "Rollback Config Domain",
+        "description": "One-click rollback to any previously approved & published version (emits signed Task 1 webhook).",
+        "operationId": "rollback_config_domain_api_v1_config__domain__rollback_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "domain",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "collection_fields",
+                "dialog_flow",
+                "policy_kb",
+                "stations_quotas",
+                "accounts_roles"
+              ],
+              "type": "string",
+              "title": "Domain"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RollbackConfigRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfigRevisionDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/config/policy-kb/upload": {
+      "post": {
+        "tags": [
+          "Configuration Center & Dual-Review Workflow"
+        ],
+        "summary": "Upload Policy Kb File",
+        "description": "Upload a Markdown/Text/JSON policy document for a city, creating a versioned draft for dual review.",
+        "operationId": "upload_policy_kb_file_api_v1_config_policy_kb_upload_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_policy_kb_file_api_v1_config_policy_kb_upload_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfigRevisionDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/exports/generate": {
+      "post": {
+        "tags": [
+          "Watermarked Report Exports & Audit Ledger"
+        ],
+        "summary": "Generate Watermarked Export",
+        "description": "Export aggregated cockpit report as watermarked CSV or Excel (.xlsx) and record immutable audit log.",
+        "operationId": "generate_watermarked_export_api_v1_exports_generate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExportReportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/exports/records": {
+      "get": {
+        "tags": [
+          "Watermarked Report Exports & Audit Ledger"
+        ],
+        "summary": "List Export Audit Records",
+        "description": "List immutable export audit records.",
+        "operationId": "list_export_audit_records_api_v1_exports_records_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ExportAuditRecordDTO"
+                  },
+                  "title": "Response List Export Audit Records Api V1 Exports Records Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/webhooks/subscriptions": {
+      "get": {
+        "tags": [
+          "Outbox, Signed Webhooks & Contract v1 Event Ingest"
+        ],
+        "summary": "List Webhook Subscriptions",
+        "operationId": "list_webhook_subscriptions_api_v1_webhooks_subscriptions_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/WebhookSubscriptionDTO"
+                  },
+                  "type": "array",
+                  "title": "Response List Webhook Subscriptions Api V1 Webhooks Subscriptions Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Outbox, Signed Webhooks & Contract v1 Event Ingest"
+        ],
+        "summary": "Create Webhook Subscription",
+        "operationId": "create_webhook_subscription_api_v1_webhooks_subscriptions_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebhookSubscriptionCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookSubscriptionDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/webhooks/outbox": {
+      "get": {
+        "tags": [
+          "Outbox, Signed Webhooks & Contract v1 Event Ingest"
+        ],
+        "summary": "List Outbox Events",
+        "operationId": "list_outbox_events_api_v1_webhooks_outbox_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OutboxEventDTO"
+                  },
+                  "title": "Response List Outbox Events Api V1 Webhooks Outbox Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/webhooks/dispatch": {
+      "post": {
+        "tags": [
+          "Outbox, Signed Webhooks & Contract v1 Event Ingest"
+        ],
+        "summary": "Dispatch Outbox",
+        "operationId": "dispatch_outbox_api_v1_webhooks_dispatch_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "integer"
+                  },
+                  "type": "object",
+                  "title": "Response Dispatch Outbox Api V1 Webhooks Dispatch Post"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/webhooks/mock-task1/deliveries": {
+      "get": {
+        "tags": [
+          "Outbox, Signed Webhooks & Contract v1 Event Ingest"
+        ],
+        "summary": "List Mock Task1 Deliveries",
+        "operationId": "list_mock_task1_deliveries_api_v1_webhooks_mock_task1_deliveries_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MockTask1DeliveryDTO"
+                  },
+                  "title": "Response List Mock Task1 Deliveries Api V1 Webhooks Mock Task1 Deliveries Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/webhooks/ingest": {
+      "post": {
+        "tags": [
+          "Outbox, Signed Webhooks & Contract v1 Event Ingest"
+        ],
+        "summary": "Ingest Contract Events",
+        "description": "Ingest HMAC-SHA256 signed Contract v1 events from Task 3 / Task 1 (zero raw PII stored).",
+        "operationId": "ingest_contract_events_api_v1_webhooks_ingest_post",
+        "parameters": [
+          {
+            "name": "x-webhook-timestamp",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Webhook-Timestamp"
+            }
+          },
+          {
+            "name": "x-webhook-signature",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Webhook-Signature"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "integer"
+                  },
+                  "title": "Response Ingest Contract Events Api V1 Webhooks Ingest Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/healthz": {
+      "get": {
+        "tags": [
+          "System"
+        ],
+        "summary": "Healthz",
+        "operationId": "healthz_healthz_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Healthz Healthz Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AppliedFilters": {
+        "properties": {
+          "channel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Channel"
+          },
+          "city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "station_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Station Id"
+          },
+          "date_from": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date From"
+          },
+          "date_to": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date To"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "AppliedFilters"
+      },
+      "Body_upload_policy_kb_file_api_v1_config_policy_kb_upload_post": {
+        "properties": {
+          "city": {
+            "type": "string",
+            "title": "City"
+          },
+          "kb_version": {
+            "type": "string",
+            "title": "Kb Version"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "category": {
+            "type": "string",
+            "title": "Category",
+            "default": "policy"
+          },
+          "source_citation": {
+            "type": "string",
+            "title": "Source Citation"
+          },
+          "effective_date": {
+            "type": "string",
+            "title": "Effective Date",
+            "default": "2026-12-26"
+          },
+          "change_summary": {
+            "type": "string",
+            "title": "Change Summary",
+            "default": "上传城市政策知识库文档草稿"
+          },
+          "submit_immediately": {
+            "type": "boolean",
+            "title": "Submit Immediately",
+            "default": true
+          },
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          }
+        },
+        "type": "object",
+        "required": [
+          "city",
+          "kb_version",
+          "title",
+          "source_citation",
+          "file"
+        ],
+        "title": "Body_upload_policy_kb_file_api_v1_config_policy_kb_upload_post"
+      },
+      "ChannelPerformanceResponse": {
+        "properties": {
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/ChannelPerformanceRow"
+            },
+            "type": "array",
+            "title": "Rows"
+          },
+          "filters": {
+            "$ref": "#/components/schemas/AppliedFilters"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "rows",
+          "filters"
+        ],
+        "title": "ChannelPerformanceResponse"
+      },
+      "ChannelPerformanceRow": {
+        "properties": {
+          "channel": {
+            "type": "string",
+            "title": "Channel"
+          },
+          "channel_label": {
+            "type": "string",
+            "title": "Channel Label"
+          },
+          "inbound_leads": {
+            "type": "integer",
+            "title": "Inbound Leads"
+          },
+          "ai_received_leads": {
+            "type": "integer",
+            "title": "Ai Received Leads"
+          },
+          "ai_reception_rate": {
+            "type": "number",
+            "title": "Ai Reception Rate"
+          },
+          "completed_leads": {
+            "type": "integer",
+            "title": "Completed Leads"
+          },
+          "signup_completion_rate": {
+            "type": "number",
+            "title": "Signup Completion Rate"
+          },
+          "ai_first_response_ms_mean": {
+            "type": "number",
+            "title": "Ai First Response Ms Mean"
+          },
+          "ai_first_response_ms_p95": {
+            "type": "number",
+            "title": "Ai First Response Ms P95"
+          },
+          "booked_leads": {
+            "type": "integer",
+            "title": "Booked Leads"
+          },
+          "interviewed_leads": {
+            "type": "integer",
+            "title": "Interviewed Leads"
+          },
+          "booking_to_interview_rate": {
+            "type": "number",
+            "title": "Booking To Interview Rate"
+          },
+          "handoff_leads": {
+            "type": "integer",
+            "title": "Handoff Leads"
+          },
+          "handoff_rate": {
+            "type": "number",
+            "title": "Handoff Rate"
+          },
+          "hired_count": {
+            "type": "integer",
+            "title": "Hired Count"
+          },
+          "hire_conversion_rate": {
+            "type": "number",
+            "title": "Hire Conversion Rate"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "channel",
+          "channel_label",
+          "inbound_leads",
+          "ai_received_leads",
+          "ai_reception_rate",
+          "completed_leads",
+          "signup_completion_rate",
+          "ai_first_response_ms_mean",
+          "ai_first_response_ms_p95",
+          "booked_leads",
+          "interviewed_leads",
+          "booking_to_interview_rate",
+          "handoff_leads",
+          "handoff_rate",
+          "hired_count",
+          "hire_conversion_rate"
+        ],
+        "title": "ChannelPerformanceRow"
+      },
+      "CockpitOverviewResponse": {
+        "properties": {
+          "kpis": {
+            "$ref": "#/components/schemas/CoreKPIsResponse"
+          },
+          "funnel": {
+            "$ref": "#/components/schemas/FunnelResponse"
+          },
+          "channels": {
+            "$ref": "#/components/schemas/ChannelPerformanceResponse"
+          },
+          "stations": {
+            "$ref": "#/components/schemas/StationQuotaResponse"
+          },
+          "concurrency": {
+            "$ref": "#/components/schemas/ConcurrencyCurveResponse"
+          },
+          "qa_summary": {
+            "$ref": "#/components/schemas/QASummaryResponse"
+          },
+          "filter_options": {
+            "$ref": "#/components/schemas/FilterOptionsResponse"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kpis",
+          "funnel",
+          "channels",
+          "stations",
+          "concurrency",
+          "qa_summary",
+          "filter_options"
+        ],
+        "title": "CockpitOverviewResponse"
+      },
+      "ConcurrencyCurveResponse": {
+        "properties": {
+          "granularity": {
+            "type": "string",
+            "enum": [
+              "hour",
+              "day"
+            ],
+            "title": "Granularity"
+          },
+          "design_capacity": {
+            "type": "integer",
+            "title": "Design Capacity"
+          },
+          "peak_concurrent_sessions": {
+            "type": "integer",
+            "title": "Peak Concurrent Sessions"
+          },
+          "peak_utilization_pct": {
+            "type": "number",
+            "title": "Peak Utilization Pct"
+          },
+          "over_capacity_buckets": {
+            "type": "integer",
+            "title": "Over Capacity Buckets"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/ConcurrencyPoint"
+            },
+            "type": "array",
+            "title": "Points"
+          },
+          "filters": {
+            "$ref": "#/components/schemas/AppliedFilters"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "granularity",
+          "design_capacity",
+          "peak_concurrent_sessions",
+          "peak_utilization_pct",
+          "over_capacity_buckets",
+          "points",
+          "filters"
+        ],
+        "title": "ConcurrencyCurveResponse"
+      },
+      "ConcurrencyPoint": {
+        "properties": {
+          "bucket": {
+            "type": "string",
+            "title": "Bucket"
+          },
+          "concurrent_sessions": {
+            "type": "integer",
+            "title": "Concurrent Sessions"
+          },
+          "peak_sessions": {
+            "type": "integer",
+            "title": "Peak Sessions"
+          },
+          "design_capacity": {
+            "type": "integer",
+            "title": "Design Capacity"
+          },
+          "utilization_pct": {
+            "type": "number",
+            "title": "Utilization Pct"
+          },
+          "over_capacity": {
+            "type": "boolean",
+            "title": "Over Capacity"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "bucket",
+          "concurrent_sessions",
+          "peak_sessions",
+          "design_capacity",
+          "utilization_pct",
+          "over_capacity"
+        ],
+        "title": "ConcurrencyPoint"
+      },
+      "ConfigDiffResponse": {
+        "properties": {
+          "domain": {
+            "type": "string",
+            "enum": [
+              "collection_fields",
+              "dialog_flow",
+              "policy_kb",
+              "stations_quotas",
+              "accounts_roles"
+            ],
+            "title": "Domain"
+          },
+          "scope_key": {
+            "type": "string",
+            "title": "Scope Key"
+          },
+          "base_version": {
+            "type": "integer",
+            "title": "Base Version"
+          },
+          "target_version": {
+            "type": "integer",
+            "title": "Target Version"
+          },
+          "added_count": {
+            "type": "integer",
+            "title": "Added Count"
+          },
+          "removed_count": {
+            "type": "integer",
+            "title": "Removed Count"
+          },
+          "modified_count": {
+            "type": "integer",
+            "title": "Modified Count"
+          },
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/DiffChangeItem"
+            },
+            "type": "array",
+            "title": "Changes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "domain",
+          "scope_key",
+          "base_version",
+          "target_version",
+          "added_count",
+          "removed_count",
+          "modified_count",
+          "changes"
+        ],
+        "title": "ConfigDiffResponse"
+      },
+      "ConfigRevisionDTO": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "domain": {
+            "type": "string",
+            "enum": [
+              "collection_fields",
+              "dialog_flow",
+              "policy_kb",
+              "stations_quotas",
+              "accounts_roles"
+            ],
+            "title": "Domain"
+          },
+          "scope_key": {
+            "type": "string",
+            "title": "Scope Key"
+          },
+          "version_number": {
+            "type": "integer",
+            "title": "Version Number"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "pending_review",
+              "published",
+              "rejected",
+              "superseded"
+            ],
+            "title": "Status"
+          },
+          "payload": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Payload"
+          },
+          "change_summary": {
+            "type": "string",
+            "title": "Change Summary"
+          },
+          "author_id": {
+            "type": "string",
+            "title": "Author Id"
+          },
+          "author_role": {
+            "type": "string",
+            "title": "Author Role"
+          },
+          "reviewer_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewer Id"
+          },
+          "reviewer_role": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewer Role"
+          },
+          "review_comment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Comment"
+          },
+          "rollback_from_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rollback From Version"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "submitted_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Submitted At"
+          },
+          "reviewed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed At"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "domain",
+          "scope_key",
+          "version_number",
+          "status",
+          "payload",
+          "change_summary",
+          "author_id",
+          "author_role",
+          "created_at"
+        ],
+        "title": "ConfigRevisionDTO"
+      },
+      "CoreKPIsResponse": {
+        "properties": {
+          "inbound_leads": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Inbound Leads",
+            "description": "进线数 (distinct candidates with lead.inbound)"
+          },
+          "ai_received_leads": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Ai Received Leads",
+            "description": "AI 接待人数"
+          },
+          "ai_reception_rate": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Ai Reception Rate",
+            "description": "AI 接待率"
+          },
+          "completed_leads": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Completed Leads",
+            "description": "完成报名人数"
+          },
+          "signup_completion_rate": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Signup Completion Rate",
+            "description": "报名完整率"
+          },
+          "ai_first_response_ms_mean": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Ai First Response Ms Mean",
+            "description": "AI 首响均值 (ms)"
+          },
+          "ai_first_response_ms_p95": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Ai First Response Ms P95",
+            "description": "AI 首响 P95 (ms)"
+          },
+          "booked_leads": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Booked Leads",
+            "description": "预约到站人数"
+          },
+          "interviewed_leads": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Interviewed Leads",
+            "description": "实际到面人数"
+          },
+          "booking_to_interview_rate": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Booking To Interview Rate",
+            "description": "预约到面率"
+          },
+          "handoff_leads": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Handoff Leads",
+            "description": "转人工人数"
+          },
+          "handoff_rate": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Handoff Rate",
+            "description": "转人工率 (handoff / ai_received)"
+          },
+          "hired_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Hired Count",
+            "description": "入职人数"
+          },
+          "hire_conversion_rate": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Hire Conversion Rate",
+            "description": "入职转化率 (hired / inbound)"
+          },
+          "total_events_scanned": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Total Events Scanned"
+          },
+          "filters": {
+            "$ref": "#/components/schemas/AppliedFilters"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "inbound_leads",
+          "ai_received_leads",
+          "ai_reception_rate",
+          "completed_leads",
+          "signup_completion_rate",
+          "ai_first_response_ms_mean",
+          "ai_first_response_ms_p95",
+          "booked_leads",
+          "interviewed_leads",
+          "booking_to_interview_rate",
+          "handoff_leads",
+          "handoff_rate",
+          "hired_count",
+          "hire_conversion_rate",
+          "total_events_scanned",
+          "filters"
+        ],
+        "title": "CoreKPIsResponse",
+        "description": "The 7 Core Cockpit Metrics (strictly aggregated; zero individual PII)."
+      },
+      "CreateConfigDraftRequest": {
+        "properties": {
+          "scope_key": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Scope Key",
+            "default": "global"
+          },
+          "payload": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Payload"
+          },
+          "change_summary": {
+            "type": "string",
+            "maxLength": 512,
+            "minLength": 1,
+            "title": "Change Summary"
+          },
+          "submit_immediately": {
+            "type": "boolean",
+            "title": "Submit Immediately",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "payload",
+          "change_summary"
+        ],
+        "title": "CreateConfigDraftRequest"
+      },
+      "DiffChangeItem": {
+        "properties": {
+          "path": {
+            "type": "string",
+            "title": "Path"
+          },
+          "change_type": {
+            "type": "string",
+            "enum": [
+              "added",
+              "removed",
+              "modified"
+            ],
+            "title": "Change Type"
+          },
+          "before": {
+            "title": "Before"
+          },
+          "after": {
+            "title": "After"
+          }
+        },
+        "type": "object",
+        "required": [
+          "path",
+          "change_type"
+        ],
+        "title": "DiffChangeItem"
+      },
+      "ExportAuditRecordDTO": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "export_format": {
+            "type": "string",
+            "title": "Export Format"
+          },
+          "report_type": {
+            "type": "string",
+            "title": "Report Type"
+          },
+          "filters": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Filters"
+          },
+          "watermark_text": {
+            "type": "string",
+            "title": "Watermark Text"
+          },
+          "actor_id": {
+            "type": "string",
+            "title": "Actor Id"
+          },
+          "actor_role": {
+            "type": "string",
+            "title": "Actor Role"
+          },
+          "row_count": {
+            "type": "integer",
+            "title": "Row Count"
+          },
+          "file_size_bytes": {
+            "type": "integer",
+            "title": "File Size Bytes"
+          },
+          "sha256_hex": {
+            "type": "string",
+            "title": "Sha256 Hex"
+          },
+          "filename": {
+            "type": "string",
+            "title": "Filename"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "export_format",
+          "report_type",
+          "filters",
+          "watermark_text",
+          "actor_id",
+          "actor_role",
+          "row_count",
+          "file_size_bytes",
+          "sha256_hex",
+          "filename",
+          "created_at"
+        ],
+        "title": "ExportAuditRecordDTO"
+      },
+      "ExportReportRequest": {
+        "properties": {
+          "format": {
+            "type": "string",
+            "enum": [
+              "csv",
+              "xlsx"
+            ],
+            "title": "Format",
+            "default": "xlsx"
+          },
+          "report_type": {
+            "type": "string",
+            "enum": [
+              "full_cockpit",
+              "kpis",
+              "channels",
+              "stations",
+              "concurrency",
+              "qa_summary"
+            ],
+            "title": "Report Type",
+            "default": "full_cockpit"
+          },
+          "channel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Channel"
+          },
+          "city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "station_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Station Id"
+          },
+          "date_from": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date From"
+          },
+          "date_to": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date To"
+          }
+        },
+        "type": "object",
+        "title": "ExportReportRequest"
+      },
+      "FilterOptionsResponse": {
+        "properties": {
+          "channels": {
+            "items": {
+              "$ref": "#/components/schemas/OptionItem"
+            },
+            "type": "array",
+            "title": "Channels"
+          },
+          "cities": {
+            "items": {
+              "$ref": "#/components/schemas/OptionItem"
+            },
+            "type": "array",
+            "title": "Cities"
+          },
+          "stations": {
+            "items": {
+              "$ref": "#/components/schemas/OptionItem"
+            },
+            "type": "array",
+            "title": "Stations"
+          },
+          "date_min": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date Min"
+          },
+          "date_max": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date Max"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "channels",
+          "cities",
+          "stations"
+        ],
+        "title": "FilterOptionsResponse"
+      },
+      "FunnelResponse": {
+        "properties": {
+          "stages": {
+            "items": {
+              "$ref": "#/components/schemas/FunnelStage"
+            },
+            "type": "array",
+            "title": "Stages"
+          },
+          "filters": {
+            "$ref": "#/components/schemas/AppliedFilters"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "stages",
+          "filters"
+        ],
+        "title": "FunnelResponse"
+      },
+      "FunnelStage": {
+        "properties": {
+          "stage_key": {
+            "type": "string",
+            "enum": [
+              "inbound",
+              "completed",
+              "booked",
+              "interviewed",
+              "hired"
+            ],
+            "title": "Stage Key"
+          },
+          "stage_label": {
+            "type": "string",
+            "title": "Stage Label"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Count"
+          },
+          "conversion_from_prev": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Conversion From Prev"
+          },
+          "conversion_from_inbound": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Conversion From Inbound"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "stage_key",
+          "stage_label",
+          "count",
+          "conversion_from_prev",
+          "conversion_from_inbound"
+        ],
+        "title": "FunnelStage"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "KnowledgeGapItem": {
+        "properties": {
+          "rank": {
+            "type": "integer",
+            "title": "Rank"
+          },
+          "topic": {
+            "type": "string",
+            "title": "Topic"
+          },
+          "miss_count": {
+            "type": "integer",
+            "title": "Miss Count"
+          },
+          "affected_cities": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Affected Cities"
+          },
+          "suggested_action": {
+            "type": "string",
+            "title": "Suggested Action"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "rank",
+          "topic",
+          "miss_count",
+          "affected_cities",
+          "suggested_action"
+        ],
+        "title": "KnowledgeGapItem"
+      },
+      "MockTask1DeliveryDTO": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "outbox_event_id": {
+            "type": "string",
+            "title": "Outbox Event Id"
+          },
+          "event_type": {
+            "type": "string",
+            "title": "Event Type"
+          },
+          "signature_valid": {
+            "type": "boolean",
+            "title": "Signature Valid"
+          },
+          "config_domain": {
+            "type": "string",
+            "title": "Config Domain"
+          },
+          "version_number": {
+            "type": "integer",
+            "title": "Version Number"
+          },
+          "forbidden_llm_fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Forbidden Llm Fields"
+          },
+          "received_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Received At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "outbox_event_id",
+          "event_type",
+          "signature_valid",
+          "config_domain",
+          "version_number",
+          "forbidden_llm_fields",
+          "received_at"
+        ],
+        "title": "MockTask1DeliveryDTO"
+      },
+      "OptionItem": {
+        "properties": {
+          "value": {
+            "type": "string",
+            "title": "Value"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "value",
+          "label"
+        ],
+        "title": "OptionItem"
+      },
+      "OutboxEventDTO": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "event_type": {
+            "type": "string",
+            "title": "Event Type"
+          },
+          "timestamp_iso": {
+            "type": "string",
+            "title": "Timestamp Iso"
+          },
+          "signature_hex": {
+            "type": "string",
+            "title": "Signature Hex"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "attempts": {
+            "type": "integer",
+            "title": "Attempts"
+          },
+          "last_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Error"
+          },
+          "payload": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Payload"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "delivered_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delivered At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "event_type",
+          "timestamp_iso",
+          "signature_hex",
+          "status",
+          "attempts",
+          "payload",
+          "created_at"
+        ],
+        "title": "OutboxEventDTO"
+      },
+      "QASummaryResponse": {
+        "properties": {
+          "sampled_count": {
+            "type": "integer",
+            "title": "Sampled Count"
+          },
+          "violation_count": {
+            "type": "integer",
+            "title": "Violation Count"
+          },
+          "violation_rate": {
+            "type": "number",
+            "title": "Violation Rate"
+          },
+          "violations_by_type": {
+            "items": {
+              "$ref": "#/components/schemas/QAViolationItem"
+            },
+            "type": "array",
+            "title": "Violations By Type"
+          },
+          "top_knowledge_gaps": {
+            "items": {
+              "$ref": "#/components/schemas/KnowledgeGapItem"
+            },
+            "type": "array",
+            "title": "Top Knowledge Gaps"
+          },
+          "filters": {
+            "$ref": "#/components/schemas/AppliedFilters"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "sampled_count",
+          "violation_count",
+          "violation_rate",
+          "violations_by_type",
+          "top_knowledge_gaps",
+          "filters"
+        ],
+        "title": "QASummaryResponse"
+      },
+      "QAViolationItem": {
+        "properties": {
+          "violation_type": {
+            "type": "string",
+            "title": "Violation Type"
+          },
+          "violation_label": {
+            "type": "string",
+            "title": "Violation Label"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          },
+          "share": {
+            "type": "number",
+            "title": "Share"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "violation_type",
+          "violation_label",
+          "count",
+          "share"
+        ],
+        "title": "QAViolationItem"
+      },
+      "ReviewDecisionRequest": {
+        "properties": {
+          "decision": {
+            "type": "string",
+            "enum": [
+              "approve",
+              "reject"
+            ],
+            "title": "Decision"
+          },
+          "comment": {
+            "type": "string",
+            "maxLength": 512,
+            "title": "Comment",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "decision"
+        ],
+        "title": "ReviewDecisionRequest"
+      },
+      "RollbackConfigRequest": {
+        "properties": {
+          "scope_key": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Scope Key",
+            "default": "global"
+          },
+          "target_version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Target Version"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 512,
+            "minLength": 1,
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "target_version",
+          "reason"
+        ],
+        "title": "RollbackConfigRequest"
+      },
+      "StaffAccountDTO": {
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "title": "User Id"
+          },
+          "display_name": {
+            "type": "string",
+            "title": "Display Name"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "recruiter",
+              "station_manager",
+              "ops",
+              "admin",
+              "auditor"
+            ],
+            "title": "Role"
+          },
+          "cities": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Cities"
+          },
+          "stations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Stations"
+          },
+          "active": {
+            "type": "boolean",
+            "title": "Active",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "user_id",
+          "display_name",
+          "role",
+          "cities",
+          "stations"
+        ],
+        "title": "StaffAccountDTO"
+      },
+      "StaffTokenRequest": {
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "User Id"
+          },
+          "role": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "recruiter",
+                  "station_manager",
+                  "ops",
+                  "admin",
+                  "auditor"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role"
+          },
+          "cities": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cities"
+          },
+          "stations": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stations"
+          }
+        },
+        "type": "object",
+        "required": [
+          "user_id"
+        ],
+        "title": "StaffTokenRequest"
+      },
+      "StaffTokenResponse": {
+        "properties": {
+          "access_token": {
+            "type": "string",
+            "title": "Access Token"
+          },
+          "token_type": {
+            "type": "string",
+            "const": "bearer",
+            "title": "Token Type",
+            "default": "bearer"
+          },
+          "expires_in_seconds": {
+            "type": "integer",
+            "title": "Expires In Seconds"
+          },
+          "user_id": {
+            "type": "string",
+            "title": "User Id"
+          },
+          "display_name": {
+            "type": "string",
+            "title": "Display Name"
+          },
+          "role": {
+            "type": "string",
+            "title": "Role"
+          },
+          "cities": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Cities"
+          },
+          "stations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Stations"
+          }
+        },
+        "type": "object",
+        "required": [
+          "access_token",
+          "expires_in_seconds",
+          "user_id",
+          "display_name",
+          "role",
+          "cities",
+          "stations"
+        ],
+        "title": "StaffTokenResponse"
+      },
+      "StationQuotaResponse": {
+        "properties": {
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/StationQuotaRow"
+            },
+            "type": "array",
+            "title": "Rows"
+          },
+          "total_open_quota": {
+            "type": "integer",
+            "title": "Total Open Quota"
+          },
+          "total_hired": {
+            "type": "integer",
+            "title": "Total Hired"
+          },
+          "total_quota_gap": {
+            "type": "integer",
+            "title": "Total Quota Gap"
+          },
+          "filters": {
+            "$ref": "#/components/schemas/AppliedFilters"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "rows",
+          "total_open_quota",
+          "total_hired",
+          "total_quota_gap",
+          "filters"
+        ],
+        "title": "StationQuotaResponse"
+      },
+      "StationQuotaRow": {
+        "properties": {
+          "station_id": {
+            "type": "string",
+            "title": "Station Id"
+          },
+          "station_name": {
+            "type": "string",
+            "title": "Station Name"
+          },
+          "city": {
+            "type": "string",
+            "title": "City"
+          },
+          "city_label": {
+            "type": "string",
+            "title": "City Label"
+          },
+          "lat": {
+            "type": "number",
+            "title": "Lat"
+          },
+          "lng": {
+            "type": "number",
+            "title": "Lng"
+          },
+          "open_quota": {
+            "type": "integer",
+            "title": "Open Quota"
+          },
+          "design_capacity": {
+            "type": "integer",
+            "title": "Design Capacity"
+          },
+          "inbound_leads": {
+            "type": "integer",
+            "title": "Inbound Leads"
+          },
+          "booked_count": {
+            "type": "integer",
+            "title": "Booked Count"
+          },
+          "interviewed_count": {
+            "type": "integer",
+            "title": "Interviewed Count"
+          },
+          "hired_count": {
+            "type": "integer",
+            "title": "Hired Count"
+          },
+          "quota_gap": {
+            "type": "integer",
+            "title": "Quota Gap"
+          },
+          "fill_rate": {
+            "type": "number",
+            "title": "Fill Rate"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "station_id",
+          "station_name",
+          "city",
+          "city_label",
+          "lat",
+          "lng",
+          "open_quota",
+          "design_capacity",
+          "inbound_leads",
+          "booked_count",
+          "interviewed_count",
+          "hired_count",
+          "quota_gap",
+          "fill_rate"
+        ],
+        "title": "StationQuotaRow"
+      },
+      "Task1CollectionFieldContract": {
+        "properties": {
+          "field_key": {
+            "type": "string",
+            "title": "Field Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "required": {
+            "type": "boolean",
+            "title": "Required"
+          },
+          "sensitivity_level": {
+            "type": "string",
+            "enum": [
+              "L1",
+              "L2",
+              "L3"
+            ],
+            "title": "Sensitivity Level"
+          },
+          "llm_visible": {
+            "type": "boolean",
+            "title": "Llm Visible"
+          },
+          "send_to_llm": {
+            "type": "boolean",
+            "title": "Send To Llm"
+          },
+          "forbid_llm": {
+            "type": "boolean",
+            "title": "Forbid Llm"
+          },
+          "llm_policy": {
+            "type": "string",
+            "enum": [
+              "ALLOW_LLM",
+              "FORBID_LLM"
+            ],
+            "title": "Llm Policy"
+          },
+          "redaction_required": {
+            "type": "boolean",
+            "title": "Redaction Required"
+          },
+          "vault_tokenize": {
+            "type": "boolean",
+            "title": "Vault Tokenize"
+          },
+          "retention_days": {
+            "type": "integer",
+            "title": "Retention Days"
+          },
+          "mask_rule": {
+            "type": "string",
+            "title": "Mask Rule"
+          },
+          "sort_order": {
+            "type": "integer",
+            "title": "Sort Order"
+          },
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          }
+        },
+        "type": "object",
+        "required": [
+          "field_key",
+          "label",
+          "required",
+          "sensitivity_level",
+          "llm_visible",
+          "send_to_llm",
+          "forbid_llm",
+          "llm_policy",
+          "redaction_required",
+          "vault_tokenize",
+          "retention_days",
+          "mask_rule",
+          "sort_order",
+          "enabled"
+        ],
+        "title": "Task1CollectionFieldContract"
+      },
+      "Task1ConfigSyncPayload": {
+        "properties": {
+          "contract_version": {
+            "type": "string",
+            "const": "v1",
+            "title": "Contract Version",
+            "default": "v1"
+          },
+          "exported_at": {
+            "type": "string",
+            "title": "Exported At"
+          },
+          "bundle_versions": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Bundle Versions"
+          },
+          "collection_fields": {
+            "items": {
+              "$ref": "#/components/schemas/Task1CollectionFieldContract"
+            },
+            "type": "array",
+            "title": "Collection Fields"
+          },
+          "llm_guardrails": {
+            "$ref": "#/components/schemas/Task1LLMGuardrails"
+          },
+          "dialog_flow": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Dialog Flow"
+          },
+          "policy_kb_by_city": {
+            "additionalProperties": {
+              "items": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "type": "object",
+            "title": "Policy Kb By City"
+          },
+          "stations": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Stations"
+          }
+        },
+        "type": "object",
+        "required": [
+          "exported_at",
+          "bundle_versions",
+          "collection_fields",
+          "llm_guardrails",
+          "dialog_flow",
+          "policy_kb_by_city",
+          "stations"
+        ],
+        "title": "Task1ConfigSyncPayload"
+      },
+      "Task1LLMGuardrails": {
+        "properties": {
+          "mask_before_llm": {
+            "type": "boolean",
+            "title": "Mask Before Llm",
+            "default": true
+          },
+          "forbidden_llm_fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Forbidden Llm Fields"
+          },
+          "allowed_llm_fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Allowed Llm Fields"
+          },
+          "vault_tokenized_fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Vault Tokenized Fields"
+          }
+        },
+        "type": "object",
+        "required": [
+          "forbidden_llm_fields",
+          "allowed_llm_fields",
+          "vault_tokenized_fields"
+        ],
+        "title": "Task1LLMGuardrails"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "WebhookSubscriptionCreate": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "target_url": {
+            "type": "string",
+            "maxLength": 512,
+            "minLength": 1,
+            "title": "Target Url"
+          },
+          "events": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Events"
+          },
+          "secret_override": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Secret Override"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "target_url"
+        ],
+        "title": "WebhookSubscriptionCreate"
+      },
+      "WebhookSubscriptionDTO": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "target_url": {
+            "type": "string",
+            "title": "Target Url"
+          },
+          "events": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Events"
+          },
+          "active": {
+            "type": "boolean",
+            "title": "Active"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "target_url",
+          "events",
+          "active",
+          "created_at"
+        ],
+        "title": "WebhookSubscriptionDTO"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}
